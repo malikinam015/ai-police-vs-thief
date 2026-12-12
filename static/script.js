@@ -161,36 +161,6 @@ document.addEventListener("keydown", (event) => {
     moveThief(keyMap[event.key]);
   } else if (event.key === "r" || event.key === "R") {
     
-// Dark / Light mode toggle. The choice is saved in the browser.
-const themeToggle = document.getElementById("theme-toggle");
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
-  themeToggle.setAttribute(
-    "aria-label",
-    theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-  );
-  try {
-    localStorage.setItem("police-thief-theme", theme);
-  } catch (error) {
-    // Even if the browser blocks saving, the theme still works.
-  }
-}
-
-let savedTheme = "dark";
-try {
-  savedTheme = localStorage.getItem("police-thief-theme") || "dark";
-} catch (error) {
-  savedTheme = "dark";
-}
-applyTheme(savedTheme === "light" ? "light" : "dark");
-
-themeToggle.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(next);
-});
-
 loadGame();
   } else if (["1", "2", "3"].includes(event.key)) {
     const depths = [2, 4, 6];

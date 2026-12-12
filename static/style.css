@@ -773,3 +773,16 @@ html[data-theme="light"] .legend span {
   font-size: 1.05rem;
   line-height: 1;
 }
+
+/* Theme button back to a labelled pill: sun/moon icon plus Light/Dark text. */
+.panel-header .theme-toggle {
+  width: auto;
+  height: auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}

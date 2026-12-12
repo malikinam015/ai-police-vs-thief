@@ -39,7 +39,32 @@
     <aside class="panel">
       <div class="panel-header">
         <h2>Difficulty</h2>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️ Light</button>
+        <script>
+          // Attach the theme toggle immediately, without waiting for script.js,
+          // so the button works as soon as the page appears after a refresh.
+          (function () {
+            var button = document.getElementById("theme-toggle");
+            function render() {
+              var theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+              button.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+              button.setAttribute(
+                "aria-label",
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              );
+            }
+            render();
+            button.addEventListener("click", function () {
+              var next =
+                document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+              document.documentElement.dataset.theme = next;
+              try {
+                localStorage.setItem("police-thief-theme", next);
+              } catch (error) {}
+              render();
+            });
+          })();
+        </script>
       </div>
       <div class="difficulty-row">
         <button class="difficulty" data-depth="2">Easy<span>Depth 2</span></button>

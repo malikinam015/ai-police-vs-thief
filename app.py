@@ -138,8 +138,9 @@ def move():
 
     if polices is None or thief is None:
         return jsonify({"error": "Invalid police or thief position."}), 400
-    if len(set(polices)) != len(polices):
-        return jsonify({"error": "Police officers cannot share a cell."}), 400
+    # Officers may share a cell: the AI itself can move two officers onto
+    # the same square, and the game must keep running from that state.
+    # (Rejecting it here once froze the game with a shake on every move.)
     if direction not in DIRECTIONS:
         return jsonify({"error": "Invalid direction."}), 400
     if isinstance(depth, bool) or not isinstance(depth, int) \

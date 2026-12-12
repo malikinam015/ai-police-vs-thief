@@ -370,6 +370,20 @@ class FlaskAPITests(unittest.TestCase):
         self.assertEqual(self.move(thief=list(EXIT)).status_code, 400)
 
 
+    def test_stacked_officers_do_not_freeze_the_game(self):
+        # Regression test from a recorded game: two officers ended up on
+        # the same cell and every later move was rejected, so the thief
+        # could not move and the board only shook.
+        response = self.move(
+            polices=[[0, 5], [0, 5], [0, 5]], thief=[0, 4],
+            direction="left", depth=5, turn=10,
+            previous_polices=[[1, 5], [0, 6], [1, 5]])
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertEqual(data["thief"], [0, 3])
+        self.assertEqual(data["turn"], 11)
+
+
 class FrontendFileTests(unittest.TestCase):
     def test_every_id_used_by_script_exists_in_html(self):
         html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")

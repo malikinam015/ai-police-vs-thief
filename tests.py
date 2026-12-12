@@ -170,6 +170,21 @@ class PoliceAITests(unittest.TestCase):
         self.assertEqual(play(6), "police")
 
 
+    def test_police_keeps_chasing_when_escape_looks_unavoidable(self):
+        # Regression test from a recorded game: with the thief beside the
+        # exit, the police used to oscillate between (6, 7) and (5, 7)
+        # because every move looked equally losing. It must keep moving
+        # toward the thief instead of bouncing back to its previous cell.
+        police = (6, 7)
+        visited = [police]
+        for thief in [(4, 9), (3, 9), (2, 9), (1, 9)]:
+            police, *_ = PoliceAI().choose_move(police, thief, 6)
+            visited.append(police)
+        self.assertEqual(len(set(visited)), len(visited), visited)
+        self.assertLess(bfs_distance(visited[-1], (1, 9)),
+                        bfs_distance(visited[0], (1, 9)))
+
+
 class FlaskAPITests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

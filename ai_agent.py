@@ -11,7 +11,7 @@ so fewer nodes are evaluated and the AI becomes faster.
 
 import time
 
-from game_logic import EXIT, evaluate, legal_moves
+from game_logic import EXIT, bfs_distance, evaluate, legal_moves
 
 
 class PoliceAI:
@@ -22,11 +22,16 @@ class PoliceAI:
     def minimax(self, police, thief, depth, police_turn, alpha, beta, ply):
         self.nodes_evaluated += 1
 
-        # Game over: a faster capture is better; a faster escape is better for the thief.
+        # Game over: a faster capture is better; a faster escape is better
+        # for the thief. The small distance term breaks ties between equally
+        # losing moves, so the police keeps chasing and guarding the exit
+        # instead of oscillating in one place when escape looks unavoidable.
         if police == thief:
             return 1000 - ply * 10
         if thief == EXIT:
-            return -1000 + ply * 10
+            return (-1000 + ply * 10
+                    - bfs_distance(police, thief)
+                    - bfs_distance(police, EXIT))
         if depth == 0:
             return evaluate(police, thief)
 

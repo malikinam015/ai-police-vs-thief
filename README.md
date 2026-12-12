@@ -103,6 +103,3 @@ validation and error handling, and frontend file consistency.
 ## Authors
 
 - Inam Ullah Khan (FA25-BAI-027)
-- Jibbran Khan (FA25-BAI-051)
-
-Submitted to Sir Salah ud Din, COMSATS University Islamabad.

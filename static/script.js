@@ -170,10 +170,6 @@ async function moveThief(direction) {
   }
 }
 
-document.querySelectorAll("[data-direction]").forEach((button) => {
-  button.addEventListener("click", () => moveThief(button.dataset.direction));
-});
-
 document.querySelectorAll(".difficulty").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".difficulty").forEach((item) => item.classList.remove("active"));

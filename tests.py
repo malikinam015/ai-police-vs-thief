@@ -443,8 +443,8 @@ class FrontendFileTests(unittest.TestCase):
             self.assertIn(f'data-depth="{depth}"', html)
         for label in ("1 Police", "2 Police", "3 Police"):
             self.assertIn(label, html)
-        for direction in ("up", "down", "left", "right"):
-            self.assertIn(f'data-direction="{direction}"', html)
+        self.assertIn('id="restart"', html)
+        self.assertIn("Keyboard: Arrow keys or WASD", html)
 
     def test_theme_and_responsive_rules_exist(self):
         html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")

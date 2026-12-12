@@ -8,7 +8,7 @@ JavaScript, connected to the Python algorithm through a Flask API.
 
 ## How to Play
 
-- Move the thief with the arrow keys, WASD, or the on-screen buttons.
+- Move the thief with the arrow keys or WASD.
 - Reach the exit (🚪) before the police catches you.
 - You have 40 turns. If the turns run out, the police wins.
 - Press **R** or the Restart button to start a new game.

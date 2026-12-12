@@ -303,47 +303,6 @@ button:active {
   text-align: center;
 }
 
-.controls {
-  width: 168px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 44px);
-  gap: 6px;
-}
-
-.controls button {
-  color: #f8fafc;
-  background: linear-gradient(160deg, #334155, #1e293b);
-  border: 1px solid rgba(100, 116, 139, 0.75);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  font-size: 1.3rem;
-}
-
-.controls button:hover {
-  border-color: rgba(147, 197, 253, 0.9);
-  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.controls button[data-direction="up"] {
-  grid-column: 2;
-}
-
-.controls button[data-direction="left"] {
-  grid-column: 1;
-  grid-row: 2;
-}
-
-.controls button[data-direction="down"] {
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.controls button[data-direction="right"] {
-  grid-column: 3;
-  grid-row: 2;
-}
-
 .hint {
   color: var(--muted);
   text-align: center;

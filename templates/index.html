@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Police vs. Thief</title>
+  <script>
+    // Saved theme foran apply karo, page dikhne se pehle.
+    try {
+      var savedTheme = localStorage.getItem("police-thief-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (error) {}
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -16,7 +25,6 @@
         </div>
         <div class="title-actions">
           <span class="badge">Minimax + Alpha-Beta</span>
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️ Light</button>
         </div>
       </header>
 
@@ -29,7 +37,10 @@
     </section>
 
     <aside class="panel">
-      <h2>Difficulty</h2>
+      <div class="panel-header">
+        <h2>Difficulty</h2>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️ Light</button>
+      </div>
       <div class="difficulty-row">
         <button class="difficulty" data-depth="2">Easy<span>Depth 2</span></button>
         <button class="difficulty active" data-depth="4">Medium<span>Depth 4</span></button>

@@ -742,3 +742,22 @@ html[data-theme="light"] .legend span {
     height: auto;
   }
 }
+
+/* Mode button doosre section (panel) ke header mein. */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel-header h2 {
+  margin: 0;
+}
+
+.panel-header .theme-toggle {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}

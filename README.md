@@ -45,15 +45,23 @@ http://127.0.0.1:5000
 ```
 
 ## Project Structure
-| Fi
-le | Purpose |
-| --- | --- |
-| `game_logic.py` | Board, obstacles, legal moves, win checks, BFS distance, evaluation function |
-| `ai_agent.py` | Police AI: Minimax with Alpha-Beta Pruning |
-| `app.py` | Flask API connecting the web UI to the Python algorithm |
-| `templates/index.html` | Game page structure |
-| `static/style.css` | Responsive design, animation, dark/light themes |
-| `static/script.js` | Board rendering, controls, API calls, piece animation |
+
+```text
+ai-police-vs-thief/
+|-- app.py                 Flask routes and input validation
+|-- ai_agent.py            Police AI: Minimax with Alpha-Beta Pruning
+|-- game_logic.py          Board rules, BFS distances, and scoring
+|-- requirements.txt       Python dependencies
+|-- templates/
+|   `-- index.html         Game page structure
+`-- static/
+    |-- script.js          Board rendering, controls, and API calls
+    `-- style.css          Layout, animation, and themes
+```
+
+The Python files are kept as three small modules: `game_logic.py` owns the
+rules and scoring, `ai_agent.py` searches for police moves, and `app.py`
+connects that logic to the browser.
 
 ## Algorithm
 

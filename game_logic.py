@@ -1,6 +1,7 @@
 """Game rules: board, legal moves, winner check, and position score."""
 
 from collections import deque
+from typing import Iterable, List, Tuple, Union
 
 ROWS = COLS = 10
 MAX_TURNS = 40
@@ -20,51 +21,76 @@ OBSTACLES = {(2, 3), (3, 3), (4, 3), (5, 6), (6, 6), (7, 6), (4, 7),
              (4, 8), (7, 2), (7, 3), (2, 6), (8, 5), (5, 1), (5, 2)}
 DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # up, down, left, right
 
+Position = Tuple[int, int]
+PolicePositions = Union[Position, List[Position]]
 
-def inside_board(position):
+
+def inside_board(position: Position) -> bool:
+    """Return whether a (row, column) position is on the board."""
     row, col = position
     return 0 <= row < ROWS and 0 <= col < COLS
 
 
-def legal_moves(position, is_police, occupied=()):
-    """All moves from a cell. Police cannot enter the exit or a
-    teammate's cell (``occupied``), so officers never stack."""
+def legal_moves(
+    position: Position,
+    is_police: bool,
+    occupied: Iterable[Position] = (),
+) -> List[Position]:
+    """Return one-step moves, excluding blocked cells and occupied cells.
+
+    Police also cannot enter the exit. ``occupied`` contains teammate
+    positions, preventing officers from moving onto one another.
+    """
     moves = []
     for dr, dc in DIRECTIONS:
         cell = (position[0] + dr, position[1] + dc)
-        if inside_board(cell) and cell not in OBSTACLES \
-                and cell not in occupied \
-                and not (is_police and cell == EXIT):
-            moves.append(cell)
+        if not inside_board(cell):
+            continue
+        if cell in OBSTACLES or cell in occupied:
+            continue
+        if is_police and cell == EXIT:
+            continue
+        moves.append(cell)
     return moves
 
 
-def winner(police, thief, turn):
-    """Return "police", "thief", or None if the game is still running.
-    ``police`` may be one position or a list of officer positions."""
+def winner(
+    police: PolicePositions,
+    thief: Position,
+    turn: int,
+) -> Union[str, None]:
+    """Return the winner, or None while the game is still running.
+
+    ``police`` may be one position or a list of officer positions.
+    Capture takes priority if the thief and an officer share a cell.
+    """
     officers = police if police and isinstance(police[0], (list, tuple)) \
         else [police]
     if thief in [tuple(officer) for officer in officers]:
-        return "police"   # caught
+        return "police"
     if thief == EXIT:
-        return "thief"    # escaped
+        return "thief"
     if turn > MAX_TURNS:
-        return "police"   # time up
+        return "police"
     return None
 
 
-def bfs_distance(start, target):
-    """Shortest path around obstacles (BFS). Police paths do not
-    pass through the exit cell."""
+def bfs_distance(start: Position, target: Position) -> int:
+    """Find shortest path length around obstacles using breadth-first search.
+
+    Police paths cannot pass through the exit cell.
+    """
     if start == target:
         return 0
-    visited, queue = {start}, deque([(start, 0)])
+    visited = {start}
+    queue = deque([(start, 0)])
     while queue:
         (row, col), distance = queue.popleft()
         for dr, dc in DIRECTIONS:
             cell = (row + dr, col + dc)
-            if not inside_board(cell) or cell in OBSTACLES \
-                    or cell in visited:
+            if not inside_board(cell):
+                continue
+            if cell in OBSTACLES or cell in visited:
                 continue
             if cell == EXIT and target != EXIT:
                 continue
@@ -75,7 +101,7 @@ def bfs_distance(start, target):
     return 30  # blocked path: large value
 
 
-def evaluate(police, thief):
+def evaluate(police: Position, thief: Position) -> int:
     """Position score for the police. Higher = better for police:
     thief far from the exit, police close to the thief."""
     if police == thief:

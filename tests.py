@@ -280,23 +280,23 @@ class FlaskAPITests(unittest.TestCase):
 
 class FrontendFileTests(unittest.TestCase):
     def test_every_id_used_by_script_exists_in_html(self):
-        html = (ROOT / "templates" / "index.html").read_text()
-        script = (ROOT / "static" / "script.js").read_text()
+        html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
+        script = (ROOT / "static" / "script.js").read_text(encoding="utf-8")
         for element_id in ["board", "police", "thief", "status", "turn",
                            "depth", "nodes", "ai-time", "restart", "theme-toggle"]:
             self.assertIn(f'id="{element_id}"', html)
             self.assertIn(element_id, script + html)
 
     def test_difficulty_depths_and_controls_exist(self):
-        html = (ROOT / "templates" / "index.html").read_text()
+        html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
         for depth in ("2", "4", "6"):
             self.assertIn(f'data-depth="{depth}"', html)
         for direction in ("up", "down", "left", "right"):
             self.assertIn(f'data-direction="{direction}"', html)
 
     def test_theme_and_responsive_rules_exist(self):
-        html = (ROOT / "templates" / "index.html").read_text()
-        css = (ROOT / "static" / "style.css").read_text()
+        html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
+        css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
         self.assertIn('data-theme="dark"', html)
         self.assertIn('html[data-theme="light"]', css)
         self.assertIn("100dvh", css)          # equal-height, no-scroll layout
@@ -309,7 +309,7 @@ class FrontendFileTests(unittest.TestCase):
         for path in [ROOT / "game_logic.py", ROOT / "ai_agent.py", ROOT / "app.py",
                      ROOT / "templates" / "index.html",
                      ROOT / "static" / "style.css", ROOT / "static" / "script.js"]:
-            text = path.read_text().lower()
+            text = path.read_text(encoding="utf-8").lower()
             for word in roman_words:
                 self.assertNotIn(word, text, f"{word} found in {path.name}")
 

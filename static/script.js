@@ -64,14 +64,14 @@ function updatePanel(nodes = 0, aiTime = 0) {
 }
 
 function winnerMessage() {
-  if (state.winner === "thief") return "🎉 Thief exit tak pohanch gaya. Tum jeet gaye!";
-  if (state.winner === "police") return "👮 Police ne thief ko pakar liya. Game over!";
-  return "Thief ko exit tak le jao. Arrow keys ya buttons use karo.";
+  if (state.winner === "thief") return "🎉 The thief reached the exit. You win!";
+  if (state.winner === "police") return "👮 The police caught the thief. Game over!";
+  return "Guide the thief to the exit. Use the arrow keys or buttons.";
 }
 
 async function loadGame() {
   busy = true;
-  statusText.textContent = "Game load ho raha hai...";
+  statusText.textContent = "Loading game...";
   const response = await fetch("/api/state");
   state = await response.json();
   drawBoard();
@@ -83,7 +83,7 @@ async function loadGame() {
 async function moveThief(direction) {
   if (!state || busy || state.winner) return;
   busy = true;
-  statusText.textContent = "Police AI soch raha hai...";
+  statusText.textContent = "Police AI is thinking...";
 
   try {
     const response = await fetch("/api/move", {
@@ -119,7 +119,7 @@ async function moveThief(direction) {
     updatePanel(state.nodes, state.ai_time_ms);
     statusText.textContent = winnerMessage();
   } catch (error) {
-    statusText.textContent = "Server se rabta nahi ho raha. app.py chal raha hai?";
+    statusText.textContent = "Cannot reach the server. Is app.py running?";
   } finally {
     busy = false;
   }

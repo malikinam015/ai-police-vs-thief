@@ -416,6 +416,17 @@ class FlaskAPITests(unittest.TestCase):
             self.assertGreaterEqual(comparison["nodes_saved_percent"], 0)
 
 
+    def test_move_reports_ai_decision_explanation(self):
+        data = self.client.post("/api/move", json={
+            "polices": [[1, 5], [8, 8]], "thief": [8, 1],
+            "direction": "up", "depth": 4, "turn": 1}).get_json()
+        self.assertIn("highest Minimax score", data["explanation"])
+        self.assertIn(str(data["score"]), data["explanation"])
+        self.assertIn("steps from the thief", data["explanation"])
+        self.assertIn("steps from the exit", data["explanation"])
+
+
+
 class FrontendFileTests(unittest.TestCase):
     def test_every_id_used_by_script_exists_in_html(self):
         html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")

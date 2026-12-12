@@ -85,7 +85,9 @@ Example from the starting position:
 Run `python ai_agent.py` to reproduce this comparison. The game UI also
 shows a live comparison after every move: plain Minimax nodes, Alpha-Beta
 nodes, the percentage of nodes saved by pruning, and whether both chose
-the same move.
+the same move. A one-line AI decision explanation also appears after
+every move, stating the chosen Minimax score, the nearest officer's
+distance to the thief, and the thief's distance to the exit.
 
 ## Tests
 

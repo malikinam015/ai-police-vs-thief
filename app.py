@@ -9,7 +9,8 @@ from flask import Flask, jsonify, render_template, request
 
 from ai_agent import PoliceAI
 from game_logic import (COLS, DIFFICULTIES, EXIT, MAX_TURNS, OBSTACLES,
-                        ROWS, THIEF_START, inside_board, legal_moves, winner)
+                        ROWS, THIEF_START, bfs_distance, inside_board, legal_moves,
+                        winner)
 
 app = Flask(__name__)
 ai = PoliceAI(use_pruning=True)
@@ -83,6 +84,19 @@ def move_officers(polices, thief, depth, previous, use_pruning):
     return polices, total_nodes, total_time, score
 
 
+def explain_move(polices, thief, score, depth):
+    """One-line reason for the police move, for the UI and viva."""
+    if thief in polices:
+        return ("Police captured the thief: this move reached the "
+                "thief's cell, the highest possible Minimax score.")
+    nearest = min(bfs_distance(police, thief) for police in polices)
+    exit_distance = bfs_distance(thief, EXIT)
+    return (f"Police chose the highest Minimax score ({score}) at "
+            f"depth {depth}: nearest officer is {nearest} steps from "
+            f"the thief, and the thief is {exit_distance} steps "
+            f"from the exit.")
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -142,7 +156,7 @@ def move():
     result = game_state(polices, thief, turn, previous, depth)
     if result["winner"] is not None:
         result.update({"nodes": 0, "ai_time_ms": 0, "score": None,
-                       "comparison": None})
+                       "comparison": None, "explanation": None})
         return jsonify(result)
 
     # 2. Officers move with Alpha-Beta. Plain Minimax is also run from
@@ -164,7 +178,8 @@ def move():
     result = game_state(polices, thief, turn + 1, new_previous, depth)
     result.update({"nodes": total_nodes,
                    "ai_time_ms": round(total_time, 2), "score": score,
-                   "comparison": comparison})
+                   "comparison": comparison,
+                   "explanation": explain_move(polices, thief, score, depth)})
     return jsonify(result)
 
 

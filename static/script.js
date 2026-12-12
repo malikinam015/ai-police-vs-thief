@@ -15,6 +15,7 @@ const depthText = document.getElementById("depth");
 const nodesText = document.getElementById("nodes");
 const aiTimeText = document.getElementById("ai-time");
 const comparisonText = document.getElementById("comparison");
+const explanationText = document.getElementById("explanation");
 
 let state = null;
 let depth = 4;
@@ -83,7 +84,7 @@ function drawBoard() {
     `👮 Police AI x${state.polices.length}`;
 }
 
-function updatePanel(nodes = 0, aiTime = 0, comparison = null) {
+function updatePanel(nodes = 0, aiTime = 0, comparison = null, explanation = null) {
   turnText.textContent = `${Math.min(state.turn, state.max_turns)} / ${state.max_turns}`;
   depthText.textContent = depth;
   nodesText.textContent = nodes;
@@ -94,6 +95,8 @@ function updatePanel(nodes = 0, aiTime = 0, comparison = null) {
       `${comparison.nodes_saved_percent}% · Same move: ` +
       `${comparison.same_move ? "Yes" : "No"}`
     : "Alpha-Beta comparison will appear after your first move.";
+  explanationText.textContent = explanation ||
+    "AI decision explanation will appear after your first move.";
 }
 
 function winnerMessage() {
@@ -156,7 +159,7 @@ async function moveThief(direction) {
     state = result;
     placePolices();
     placePiece(thiefPiece, state.thief);
-    updatePanel(state.nodes, state.ai_time_ms, state.comparison);
+    updatePanel(state.nodes, state.ai_time_ms, state.comparison, state.explanation);
     statusText.textContent = winnerMessage();
   } catch (error) {
     statusText.textContent = "Cannot reach the server. Is app.py running?";

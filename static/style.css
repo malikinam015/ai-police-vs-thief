@@ -409,3 +409,272 @@ button:active {
     margin-top: 12px;
   }
 }
+
+/* ---------- Fixes: entities square ke andar, no scroll, themes ---------- */
+
+body,
+.board-card,
+.panel,
+.stats div,
+.controls button,
+.legend span,
+.status {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.theme-toggle {
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(100, 116, 139, 0.65);
+  font-size: 0.82rem;
+}
+
+.theme-toggle:hover {
+  border-color: rgba(147, 197, 253, 0.9);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+}
+
+/* Board apne size ke hisaab se entities ko scale karega (cqw units),
+   is liye police aur thief hamesha apne square ke andar rahenge. */
+.board {
+  container-type: inline-size;
+  width: min(100%, calc(100vh - 198px));
+}
+
+.piece {
+  font-size: 6.9cqw;
+  line-height: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.piece::before {
+  width: 88%;
+  height: 88%;
+}
+
+.cell.exit {
+  font-size: 6.2cqw;
+  line-height: 1;
+}
+
+/* Panel compact taake default zoom par scroll na karna pare. */
+.layout {
+  padding: 14px 18px;
+}
+
+.panel {
+  padding: 17px 19px;
+  top: 14px;
+}
+
+.board-card {
+  padding: 17px 20px;
+}
+
+.stats {
+  margin-bottom: 14px;
+}
+
+.controls {
+  grid-template-rows: repeat(2, 46px);
+}
+
+.hint {
+  margin: 10px 0 13px;
+}
+
+.restart {
+  padding: 12px;
+}
+
+.legend {
+  margin-top: 12px;
+}
+
+@media (max-height: 860px) {
+  .layout {
+    padding: 10px 16px;
+  }
+
+  .board-card,
+  .panel {
+    padding: 14px 17px;
+    border-radius: 20px;
+  }
+
+  .title-row {
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+  }
+
+  .board {
+    width: min(100%, calc(100vh - 178px));
+  }
+
+  .status {
+    margin-top: 10px;
+    padding: 6px 14px;
+  }
+
+  .panel h2 {
+    margin-bottom: 9px;
+  }
+
+  .difficulty-row {
+    margin-bottom: 12px;
+  }
+
+  .difficulty {
+    padding: 8px 4px;
+  }
+
+  .stats {
+    margin-bottom: 12px;
+  }
+
+  .stats div {
+    padding: 8px 11px;
+  }
+
+  .stats strong {
+    font-size: 1.05rem;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 42px);
+    width: 156px;
+  }
+
+  .hint {
+    margin: 8px 0 11px;
+    font-size: 0.8rem;
+  }
+
+  .restart {
+    padding: 11px;
+  }
+
+  .legend {
+    margin-top: 10px;
+  }
+
+  .legend span {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+}
+
+/* ---------- Light mode ---------- */
+
+html[data-theme="light"] body {
+  color: #0f172a;
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgba(59, 130, 246, 0.22), transparent 60%),
+    radial-gradient(800px 480px at 105% 110%, rgba(249, 115, 22, 0.18), transparent 60%),
+    linear-gradient(160deg, #eef4ff, #f8fafc 55%, #fff7ed);
+}
+
+html[data-theme="light"] .board-card,
+html[data-theme="light"] .panel {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(100, 116, 139, 0.22);
+  box-shadow:
+    0 30px 70px rgba(30, 41, 59, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] h1 {
+  background: linear-gradient(92deg, #0f172a 15%, #2563eb 62%, #0891b2);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-theme="light"] .title-row p,
+html[data-theme="light"] .hint,
+html[data-theme="light"] .stats span,
+html[data-theme="light"] .difficulty span {
+  color: #64748b;
+}
+
+html[data-theme="light"] .badge {
+  color: #1d4ed8;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(34, 211, 238, 0.12));
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+html[data-theme="light"] .theme-toggle {
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(100, 116, 139, 0.4);
+}
+
+html[data-theme="light"] .board {
+  border-color: rgba(71, 85, 105, 0.4);
+  box-shadow:
+    0 18px 44px rgba(30, 41, 59, 0.2),
+    0 0 0 6px rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme="light"] .status {
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+html[data-theme="light"] .panel h2 {
+  color: #334155;
+}
+
+html[data-theme="light"] .difficulty-row {
+  background: rgba(226, 232, 240, 0.8);
+  border-color: rgba(100, 116, 139, 0.3);
+}
+
+html[data-theme="light"] .difficulty {
+  color: #334155;
+}
+
+html[data-theme="light"] .difficulty:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="light"] .difficulty.active {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .difficulty.active span {
+  color: #dbeafe;
+}
+
+html[data-theme="light"] .stats div {
+  background: linear-gradient(160deg, #ffffff, #eef4ff);
+  border-color: rgba(100, 116, 139, 0.28);
+}
+
+html[data-theme="light"] .controls button {
+  color: #1e293b;
+  background: linear-gradient(160deg, #ffffff, #e2e8f0);
+  border-color: rgba(100, 116, 139, 0.45);
+  box-shadow: 0 8px 16px rgba(30, 41, 59, 0.14), inset 0 1px 0 #ffffff;
+}
+
+html[data-theme="light"] .legend span {
+  color: #334155;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(100, 116, 139, 0.32);
+}

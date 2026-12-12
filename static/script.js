@@ -35,6 +35,22 @@ function placePiece(piece, position) {
   piece.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
 }
 
+function placePolices() {
+  // Every officer sits exactly in the centre of its square. Only when
+  // two officers rarely share one cell are they offset slightly, so
+  // both stay visible instead of hiding behind each other.
+  const seen = {};
+  policePieces.forEach((piece, index) => {
+    if (index >= state.polices.length) return;
+    const key = state.polices[index].join(",");
+    const stackIndex = seen[key] || 0;
+    seen[key] = stackIndex + 1;
+    piece.style.marginLeft = stackIndex === 1 ? "7px" : stackIndex === 2 ? "-7px" : "";
+    piece.style.marginTop = stackIndex > 0 ? "5px" : "";
+    placePiece(piece, state.polices[index]);
+  });
+}
+
 function drawBoard() {
   board.querySelectorAll(".cell").forEach((cell) => cell.remove());
   const obstacleSet = new Set(state.obstacles.map(([row, col]) => `${row},${col}`));
@@ -57,13 +73,9 @@ function drawBoard() {
   // as the difficulty uses: Easy 1, Medium 2, Hard 3.
   policePieces.forEach((piece, index) => {
     board.appendChild(piece);
-    if (index < state.polices.length) {
-      piece.style.display = "";
-      placePiece(piece, state.polices[index]);
-    } else {
-      piece.style.display = "none";
-    }
+    piece.style.display = index < state.polices.length ? "" : "none";
   });
+  placePolices();
   board.appendChild(thiefPiece);
   placePiece(thiefPiece, state.thief);
   document.getElementById("legend-police").textContent =
@@ -129,9 +141,7 @@ async function moveThief(direction) {
     await wait(290);
 
     state = result;
-    policePieces.forEach((piece, index) => {
-      if (index < state.polices.length) placePiece(piece, state.polices[index]);
-    });
+    placePolices();
     placePiece(thiefPiece, state.thief);
     updatePanel(state.nodes, state.ai_time_ms);
     statusText.textContent = winnerMessage();

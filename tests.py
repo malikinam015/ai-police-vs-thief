@@ -397,6 +397,10 @@ class FrontendFileTests(unittest.TestCase):
         self.assertIn("100dvh", css)          # equal-height, no-scroll layout
         self.assertIn("cqw", css)             # entities scale inside squares
         self.assertIn("flex-wrap: nowrap", css)  # legend stays on one line
+        # Officers must sit in the centre of their squares: no permanent
+        # margin offset on the second/third officer pieces.
+        self.assertNotIn("#police-2 { margin", css)
+        self.assertNotIn("#police-3 { margin", css)
         self.assertIn("@media (max-width: 880px)", css)
 
     def test_no_roman_urdu_in_code_or_interface(self):

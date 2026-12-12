@@ -56,7 +56,7 @@ class PoliceAI:
                     break
             return best if best != float("inf") else evaluate(police, thief)
 
-    def choose_move(self, police, thief, depth):
+    def choose_move(self, police, thief, depth, previous=None):
         """
         Choose the best police move.
         Return: (move, nodes_evaluated, time_ms, score)
@@ -66,15 +66,29 @@ class PoliceAI:
 
         best_score = float("-inf")
         best_move = None
-        alpha = float("-inf")
+        best_key = None
 
         for move in legal_moves(police, is_police=True):
+            # Each root move is searched with a full window so its score is
+            # exact; Alpha-Beta still prunes inside every branch. Exact
+            # scores matter because root moves often tie, and a tie must not
+            # be broken by move order: among equal scores the police first
+            # avoids bouncing straight back to the cell it just came from,
+            # then guards the exit, then prefers the best immediate
+            # position, then closes on the thief. Without this the police
+            # oscillates between two cells whenever several moves look
+            # equally good to the search.
             score = self.minimax(move, thief, depth - 1, False,
-                                 alpha, float("inf"), 1)
-            if score > best_score:
+                                 float("-inf"), float("inf"), 1)
+            key = (score,
+                   0 if move == previous else 1,
+                   -bfs_distance(move, EXIT),
+                   evaluate(move, thief),
+                   -bfs_distance(move, thief))
+            if best_key is None or key > best_key:
+                best_key = key
                 best_score = score
                 best_move = move
-            alpha = max(alpha, best_score)
 
         time_ms = (time.perf_counter() - start_time) * 1000
         return best_move, self.nodes_evaluated, round(time_ms, 2), best_score

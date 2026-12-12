@@ -91,6 +91,7 @@ async function moveThief(direction) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         police: state.police,
+        previous_police: state.previous_police ?? null,
         thief: state.thief,
         direction,
         depth,

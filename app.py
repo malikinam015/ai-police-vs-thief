@@ -39,7 +39,7 @@ DIRECTIONS = {
 ALLOWED_DEPTHS = {2, 4, 6}
 
 
-def game_state(police, thief, turn):
+def game_state(police, thief, turn, previous_police=None):
     """Convert the game state to JSON for the UI."""
     return {
         "rows": ROWS,
@@ -51,6 +51,8 @@ def game_state(police, thief, turn):
         "turn": turn,
         "max_turns": MAX_TURNS,
         "winner": winner(police, thief, turn),
+        "previous_police": (list(previous_police)
+                            if previous_police is not None else None),
     }
 
 
@@ -94,6 +96,11 @@ def move():
 
     police = parse_position(data.get("police"))
     thief = parse_position(data.get("thief"))
+    previous_police = data.get("previous_police")
+    if previous_police is not None:
+        previous_police = parse_position(previous_police)
+        if previous_police is None or previous_police == EXIT:
+            return jsonify({"error": "Invalid previous police position."}), 400
     direction = data.get("direction")
     depth = data.get("depth", 4)
     turn = data.get("turn", 1)
@@ -119,19 +126,21 @@ def move():
         return jsonify({"error": "You cannot move there, a wall or obstacle is in the way."}), 400
     thief = new_thief
 
-    result = game_state(police, thief, turn)
+    result = game_state(police, thief, turn, previous_police)
     if result["winner"] is not None:
         result.update({"nodes": 0, "ai_time_ms": 0, "score": None})
         return jsonify(result)
 
     # 2. Compute the police AI move
-    police_move, nodes, ai_time_ms, score = ai.choose_move(police, thief, depth)
+    police_move, nodes, ai_time_ms, score = ai.choose_move(
+        police, thief, depth, previous=previous_police)
+    previous_police = police
     if police_move is not None:
         police = police_move
 
     # 3. Advance the turn and send back the new state
     turn += 1
-    result = game_state(police, thief, turn)
+    result = game_state(police, thief, turn, previous_police)
     result.update({"nodes": nodes, "ai_time_ms": ai_time_ms, "score": score})
     return jsonify(result)
 

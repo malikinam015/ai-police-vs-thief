@@ -69,11 +69,11 @@ Example from the starting position:
 | Depth | Algorithm | Nodes Evaluated |
 | --- | --- | --- |
 | 2 | Minimax | 20 |
-| 2 | Alpha-Beta | 17 |
+| 2 | Alpha-Beta | 20 |
 | 4 | Minimax | 244 |
-| 4 | Alpha-Beta | 178 |
+| 4 | Alpha-Beta | 182 |
 | 6 | Minimax | 2494 |
-| 6 | Alpha-Beta | 1181 |
+| 6 | Alpha-Beta | 1196 |
 
 Run `python ai_agent.py` to reproduce this comparison.
 

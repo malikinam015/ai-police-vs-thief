@@ -155,13 +155,15 @@ class PoliceAITests(unittest.TestCase):
         # A thief that always takes the shortest path to the exit should
         # escape on Easy and Medium, but be caught on Hard.
         def play(depth):
-            police, thief, turn = POLICE_START, THIEF_START, 1
+            police, thief, turn, previous = POLICE_START, THIEF_START, 1, None
             while winner(police, thief, turn) is None:
                 thief = min(legal_moves(thief, is_police=False),
                             key=lambda move: bfs_distance(move, EXIT))
                 if winner(police, thief, turn) is not None:
                     break
-                police, *_ = PoliceAI().choose_move(police, thief, depth)
+                move, *_ = PoliceAI().choose_move(police, thief, depth,
+                                                  previous=previous)
+                previous, police = police, move
                 turn += 1
             return winner(police, thief, turn)
 
@@ -183,6 +185,19 @@ class PoliceAITests(unittest.TestCase):
         self.assertEqual(len(set(visited)), len(visited), visited)
         self.assertLess(bfs_distance(visited[-1], (1, 9)),
                         bfs_distance(visited[0], (1, 9)))
+
+
+    def test_police_chases_instead_of_oscillating_near_exit(self):
+        # Regression test from a second recorded game: guarding the exit
+        # from (1, 7) while the thief moved between (1, 5) and (2, 5), all
+        # root moves tied in the search and move order made the police
+        # bounce between (1, 7) and (0, 7). It must chase left instead.
+        move, *_ = PoliceAI().choose_move((1, 7), (2, 5), 6,
+                                          previous=(0, 7))
+        self.assertEqual(move, (1, 6))
+        # And from there, a thief stepping up is captured on the next move.
+        move, *_ = PoliceAI().choose_move((1, 6), (1, 5), 6)
+        self.assertEqual(move, (1, 5))
 
 
 class FlaskAPITests(unittest.TestCase):

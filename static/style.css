@@ -365,6 +365,9 @@ button:active {
 
   .panel {
     position: static;
+    /* Spread the panel content over the full equal height, so no
+       large empty space is left at the bottom. */
+    justify-content: space-between;
   }
 
   .board {
@@ -678,6 +681,9 @@ html[data-theme="light"] .legend span {
 
   .panel {
     position: static;
+    /* Spread the panel content over the full equal height, so no
+       large empty space is left at the bottom. */
+    justify-content: space-between;
   }
 
   .board {
@@ -692,8 +698,8 @@ html[data-theme="light"] .legend span {
   }
 
   .legend {
-    margin-top: auto;
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 0;
   }
 }
 

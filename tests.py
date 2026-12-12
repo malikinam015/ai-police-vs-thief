@@ -453,6 +453,7 @@ class FrontendFileTests(unittest.TestCase):
         self.assertIn('html[data-theme="light"]', css)
         self.assertIn("100dvh", css)          # equal-height, no-scroll layout
         self.assertIn("cqw", css)             # entities scale inside squares
+        self.assertIn("justify-content: space-between", css)
         self.assertIn("flex-wrap: nowrap", css)  # legend stays on one line
         # Officers must sit in the centre of their squares: no permanent
         # margin offset on the second/third officer pieces.

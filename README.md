@@ -45,8 +45,8 @@ http://127.0.0.1:5000
 ```
 
 ## Project Structure
-
-| File | Purpose |
+| Fi
+le | Purpose |
 | --- | --- |
 | `game_logic.py` | Board, obstacles, legal moves, win checks, BFS distance, evaluation function |
 | `ai_agent.py` | Police AI: Minimax with Alpha-Beta Pruning |
@@ -54,7 +54,6 @@ http://127.0.0.1:5000
 | `templates/index.html` | Game page structure |
 | `static/style.css` | Responsive design, animation, dark/light themes |
 | `static/script.js` | Board rendering, controls, API calls, piece animation |
-| `tests.py` | Automated tests for the logic, AI, API, and frontend files |
 
 ## Algorithm
 
@@ -88,17 +87,6 @@ nodes, the percentage of nodes saved by pruning, and whether both chose
 the same move. A one-line AI decision explanation also appears after
 every move, stating the chosen Minimax score, the nearest officer's
 distance to the thief, and the thief's distance to the exit.
-
-## Tests
-
-```
-python -m unittest tests -v
-```
-
-The test suite covers board edges, obstacles, exit rules, win/loss cases,
-BFS distances, Minimax versus Alpha-Beta equivalence, AI legality from
-every free cell, full simulated games, difficulty balance, Flask API
-validation and error handling, and frontend file consistency.
 
 ## Authors
 

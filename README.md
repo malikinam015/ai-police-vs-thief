@@ -46,14 +46,15 @@ http://127.0.0.1:5000
 
 ## Project Structure
 
-|      File       |                  ---Purpose---                          |
-| --------------- | ------------------------------------------------------- |
+| File | Purpose |
+| --- | --- |
 | `game_logic.py` | Board, obstacles, legal moves, win checks, BFS distance, evaluation function |
 | `ai_agent.py` | Police AI: Minimax with Alpha-Beta Pruning |
 | `app.py` | Flask API connecting the web UI to the Python algorithm |
 | `templates/index.html` | Game page structure |
 | `static/style.css` | Responsive design, animation, dark/light themes |
 | `static/script.js` | Board rendering, controls, API calls, piece animation |
+| `tests.py` | Automated tests for the logic, AI, API, and frontend files |
 
 ## Algorithm
 
@@ -81,7 +82,21 @@ Example from the starting position:
 | 6 | Minimax | 2494 |
 | 6 | Alpha-Beta | 1196 |
 
-Run `python ai_agent.py` to reproduce this comparison.
+Run `python ai_agent.py` to reproduce this comparison. The game UI also
+shows a live comparison after every move: plain Minimax nodes, Alpha-Beta
+nodes, the percentage of nodes saved by pruning, and whether both chose
+the same move.
+
+## Tests
+
+```
+python -m unittest tests -v
+```
+
+The test suite covers board edges, obstacles, exit rules, win/loss cases,
+BFS distances, Minimax versus Alpha-Beta equivalence, AI legality from
+every free cell, full simulated games, difficulty balance, Flask API
+validation and error handling, and frontend file consistency.
 
 ## Authors
 

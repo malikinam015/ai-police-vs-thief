@@ -64,6 +64,25 @@ def parse_positions(value, allow_none=False):
     return positions
 
 
+def move_officers(polices, thief, depth, previous, use_pruning):
+    """Move every officer once. Return (polices, nodes, time_ms, score)."""
+    polices = list(polices)
+    total_nodes = total_time = 0
+    score = None
+    agent = PoliceAI(use_pruning=use_pruning)
+    for index in range(len(polices)):
+        teammates = [p for other, p in enumerate(polices) if other != index]
+        move, nodes, time_ms, score = agent.choose_move(
+            polices[index], thief, depth,
+            previous=previous[index], teammates=teammates)
+        total_nodes, total_time = total_nodes + nodes, total_time + time_ms
+        if move is not None:
+            polices[index] = move
+        if polices[index] == thief:
+            break  # caught
+    return polices, total_nodes, total_time, score
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -122,27 +141,30 @@ def move():
 
     result = game_state(polices, thief, turn, previous, depth)
     if result["winner"] is not None:
-        result.update({"nodes": 0, "ai_time_ms": 0, "score": None})
+        result.update({"nodes": 0, "ai_time_ms": 0, "score": None,
+                       "comparison": None})
         return jsonify(result)
 
-    # 2. Each officer moves once, in order
-    total_nodes = total_time = 0
-    score, new_previous = None, list(polices)
-    for index in range(len(polices)):
-        teammates = [p for other, p in enumerate(polices) if other != index]
-        police_move, nodes, time_ms, score = ai.choose_move(
-            polices[index], thief, depth,
-            previous=previous[index], teammates=teammates)
-        total_nodes, total_time = total_nodes + nodes, total_time + time_ms
-        if police_move is not None:
-            polices[index] = police_move
-        if polices[index] == thief:
-            break  # caught
+    # 2. Officers move with Alpha-Beta. Plain Minimax is also run from
+    # the same position only to compare nodes: pruning must check
+    # fewer nodes and still choose the same moves.
+    new_previous = list(polices)
+    polices, total_nodes, total_time, score = move_officers(
+        polices, thief, depth, previous, use_pruning=True)
+    plain_polices, plain_nodes, _, _ = move_officers(
+        new_previous, thief, depth, previous, use_pruning=False)
+    saved = round(100 * (plain_nodes - total_nodes) / plain_nodes) \
+        if plain_nodes else 0
+    comparison = {"minimax_nodes": plain_nodes,
+                  "alpha_beta_nodes": total_nodes,
+                  "nodes_saved_percent": saved,
+                  "same_move": plain_polices == polices}
 
     # 3. Next turn
     result = game_state(polices, thief, turn + 1, new_previous, depth)
     result.update({"nodes": total_nodes,
-                   "ai_time_ms": round(total_time, 2), "score": score})
+                   "ai_time_ms": round(total_time, 2), "score": score,
+                   "comparison": comparison})
     return jsonify(result)
 
 

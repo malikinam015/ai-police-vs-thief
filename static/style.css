@@ -678,3 +678,67 @@ html[data-theme="light"] .legend span {
   background: rgba(255, 255, 255, 0.9);
   border-color: rgba(100, 116, 139, 0.32);
 }
+
+/* ---------- Equal sections + zero page scroll (desktop) ---------- */
+
+@media (min-width: 881px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .layout {
+    height: 100dvh;
+    padding: 12px 16px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* Dono sections bilkul barabar height ke honge. */
+  .board-card,
+  .panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel {
+    position: static;
+  }
+
+  .board {
+    flex: 0 1 auto;
+    width: min(100%, calc(100dvh - 204px));
+    margin: auto;
+  }
+
+  .status {
+    margin-top: 10px;
+    flex: 0 0 auto;
+  }
+
+  .legend {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 880px) {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+
+  .layout {
+    height: auto;
+  }
+
+  .board-card,
+  .panel {
+    height: auto;
+  }
+}

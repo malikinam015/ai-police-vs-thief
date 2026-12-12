@@ -242,6 +242,20 @@ class PoliceAITests(unittest.TestCase):
         self.assertEqual(move, (1, 5))
 
 
+    def test_officer_never_moves_onto_a_teammate(self):
+        # Regression test from a recorded Hard game: all three officers
+        # stacked into one blob and chased together. An officer's real
+        # move must never land on a teammate's cell when another legal
+        # move exists.
+        for police, teammates, thief in [
+                ((0, 4), [(0, 5), (1, 5)], (0, 2)),
+                ((5, 5), [(5, 4), (4, 5)], (8, 1)),
+                ((1, 5), [(1, 6), (2, 5)], (1, 2))]:
+            move, *_ = PoliceAI().choose_move(
+                police, thief, 5, teammates=teammates)
+            self.assertNotIn(move, teammates)
+
+
 class FlaskAPITests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -415,6 +429,8 @@ class FrontendFileTests(unittest.TestCase):
         # margin offset on the second/third officer pieces.
         self.assertNotIn("#police-2 { margin", css)
         self.assertNotIn("#police-3 { margin", css)
+        script = (ROOT / "static" / "script.js").read_text(encoding="utf-8")
+        self.assertIn("Time up!", script)  # turn-limit message, not "caught"
         self.assertIn("@media (max-width: 880px)", css)
 
     def test_no_roman_urdu_in_code_or_interface(self):

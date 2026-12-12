@@ -88,7 +88,16 @@ class PoliceAI:
         best_move = None
         best_key = None
 
-        for move in legal_moves(police, is_police=True):
+        # An officer never moves onto a teammate's cell. Without this all
+        # officers chase along the same path and stack into one blob,
+        # wasting the extra officers. (Inside the search they may pass
+        # through each other; only the real move is restricted, which
+        # keeps the verified difficulty balance and escape routes.)
+        root_moves = legal_moves(police, is_police=True,
+                                 occupied=self.teammates)
+        if not root_moves:
+            root_moves = legal_moves(police, is_police=True)
+        for move in root_moves:
             # Each root move is searched with a full window so its score is
             # exact; Alpha-Beta still prunes inside every branch. Exact
             # scores matter because root moves often tie, and a tie must not
@@ -100,8 +109,13 @@ class PoliceAI:
             # equally good to the search.
             score = self.minimax(move, thief, depth - 1, False,
                                  float("-inf"), float("inf"), 1)
+            # Among equal scores, also prefer spreading away from
+            # teammates so officers cover different routes.
+            spread = min((bfs_distance(move, teammate)
+                          for teammate in self.teammates), default=99)
             key = (score,
                    0 if move == previous else 1,
+                   min(spread, 4),
                    -bfs_distance(move, EXIT),
                    self.evaluate_state(move, thief),
                    -bfs_distance(move, thief))

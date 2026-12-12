@@ -91,7 +91,13 @@ function updatePanel(nodes = 0, aiTime = 0) {
 
 function winnerMessage() {
   if (state.winner === "thief") return "🎉 The thief reached the exit. You win!";
-  if (state.winner === "police") return "👮 The police caught the thief. Game over!";
+  if (state.winner === "police") {
+    const caught = state.polices.some(
+      ([row, col]) => row === state.thief[0] && col === state.thief[1]);
+    return caught
+      ? "👮 The police caught the thief. Game over!"
+      : "⏰ Time up! The thief could not escape in 40 turns.";
+  }
   return "Guide the thief to the exit. Use the arrow keys or buttons.";
 }
 

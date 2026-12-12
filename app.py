@@ -155,8 +155,16 @@ def move():
 
     result = game_state(polices, thief, turn, previous, depth)
     if result["winner"] is not None:
+        if thief in polices:
+            explanation = ("The thief moved onto a police officer's "
+                           "cell, so the police captured the thief "
+                           "without needing another move.")
+        elif thief == EXIT:
+            explanation = "The thief reached the exit and escaped."
+        else:
+            explanation = "Time up: the thief could not escape in 40 turns."
         result.update({"nodes": 0, "ai_time_ms": 0, "score": None,
-                       "comparison": None, "explanation": None})
+                       "comparison": None, "explanation": explanation})
         return jsonify(result)
 
     # 2. Officers move with Alpha-Beta. Plain Minimax is also run from

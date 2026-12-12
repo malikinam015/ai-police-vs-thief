@@ -94,7 +94,9 @@ function updatePanel(nodes = 0, aiTime = 0, comparison = null, explanation = nul
       `${comparison.alpha_beta_nodes} nodes · Saved: ` +
       `${comparison.nodes_saved_percent}% · Same move: ` +
       `${comparison.same_move ? "Yes" : "No"}`
-    : "Alpha-Beta comparison will appear after your first move.";
+    : explanation
+      ? "No police move was needed on the final turn."
+      : "Alpha-Beta comparison will appear after your first move.";
   explanationText.textContent = explanation ||
     "AI decision explanation will appear after your first move.";
 }

@@ -193,7 +193,7 @@ h1 {
 }
 
 .panel h2 {
-  margin: 2px 0 12px;
+  margin: 2px 0 8px;
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -205,7 +205,7 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   padding: 5px;
   border-radius: 16px;
   background: rgba(2, 6, 23, 0.55);
@@ -230,7 +230,7 @@ button:active {
 }
 
 .difficulty {
-  padding: 10px 4px;
+  padding: 8px 4px;
   color: #cbd5e1;
   background: transparent;
   border: 1px solid transparent;
@@ -265,12 +265,12 @@ button:active {
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-bottom: 18px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .stats div {
-  padding: 11px 13px;
+  padding: 8px 12px;
   border-radius: 16px;
   background: linear-gradient(160deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
   border: 1px solid rgba(71, 85, 105, 0.65);
@@ -293,13 +293,13 @@ button:active {
 }
 
 .comparison {
-  margin: -8px 0 14px;
-  padding: 9px 11px;
+  margin: 0 0 8px;
+  padding: 7px 10px;
   border-radius: 12px;
   border: 1px solid rgba(71, 85, 105, 0.65);
   color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: 0.74rem;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -308,7 +308,7 @@ button:active {
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 50px);
+  grid-template-rows: repeat(2, 44px);
   gap: 6px;
 }
 
@@ -348,12 +348,12 @@ button:active {
   color: var(--muted);
   text-align: center;
   font-size: 0.84rem;
-  margin: 12px 0 16px;
+  margin: 8px 0 10px;
 }
 
 .restart {
   width: 100%;
-  padding: 14px;
+  padding: 11px;
   color: #ffffff;
   font-size: 0.98rem;
   letter-spacing: 0.02em;
@@ -369,7 +369,7 @@ button:active {
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 .legend span {

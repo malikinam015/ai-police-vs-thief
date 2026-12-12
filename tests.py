@@ -184,13 +184,13 @@ class PoliceAITests(unittest.TestCase):
     def test_escape_route_exists_on_medium_and_hard(self):
         # Solver-verified careful routes: Medium escapes through the
         # centre in 14 turns; Hard only along the left-edge bait route
-        # in 18 turns. Replaying them must still escape.
+        # in 20 turns. Replaying them must still escape.
         routes = {
-            4: [(8, 2), (8, 3), (8, 4), (7, 4), (6, 4), (5, 4), (5, 5),
+            4: [(7, 1), (6, 1), (6, 2), (6, 3), (5, 3), (5, 4), (5, 5),
                 (4, 5), (3, 5), (2, 5), (1, 5), (1, 6), (1, 7), (1, 8)],
-            5: [(8, 2), (8, 1), (7, 1), (6, 1), (6, 0), (5, 0), (4, 0),
-                (3, 0), (2, 0), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4),
-                (1, 5), (1, 6), (1, 7), (1, 8)],
+            5: [(7, 1), (6, 1), (7, 1), (8, 1), (8, 0), (7, 0), (6, 0),
+                (5, 0), (4, 0), (3, 0), (2, 0), (1, 0), (1, 1), (1, 2),
+                (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8)],
         }
         for depth, route in routes.items():
             polices = list(DIFFICULTIES[depth]["polices"])
@@ -323,20 +323,20 @@ class FlaskAPITests(unittest.TestCase):
         bad_payloads = [
             {},                                            # everything missing
             {"polices": [[1, 1]]},                            # fields missing
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1]},           # direction missing
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1]},           # direction missing
             {"polices": "x", "thief": [8, 1], "direction": "up"},
             {"polices": [[1]], "thief": [8, 1], "direction": "up"},
             {"polices": [[1, 1, 1]], "thief": [8, 1], "direction": "up"},
             {"polices": [[99, 1]], "thief": [8, 1], "direction": "up"},
-            {"polices": [[1, 5], [5, 8]], "thief": [-1, 1], "direction": "up"},
-            {"polices": [[2, 3], [5, 8]], "thief": [8, 1], "direction": "up"},   # obstacle
-            {"polices": [[1, 5], [5, 8]], "thief": [2, 3], "direction": "up"},   # obstacle
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "jump"},
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "up", "depth": 3},
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "up", "depth": "x"},
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "up", "turn": 0},
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "up", "turn": -5},
-            {"polices": [[1, 5], [5, 8]], "thief": [8, 1], "direction": "up", "turn": "x"},
+            {"polices": [[1, 5], [8, 8]], "thief": [-1, 1], "direction": "up"},
+            {"polices": [[2, 3], [8, 8]], "thief": [8, 1], "direction": "up"},   # obstacle
+            {"polices": [[1, 5], [8, 8]], "thief": [2, 3], "direction": "up"},   # obstacle
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "jump"},
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "up", "depth": 3},
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "up", "depth": "x"},
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "up", "turn": 0},
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "up", "turn": -5},
+            {"polices": [[1, 5], [8, 8]], "thief": [8, 1], "direction": "up", "turn": "x"},
         ]
         for payload in bad_payloads:
             response = self.client.post("/api/move", json=payload)
@@ -353,10 +353,10 @@ class FlaskAPITests(unittest.TestCase):
         data = self.move(thief=[1, 7], direction="right").get_json()
         self.assertEqual(data["winner"], "thief")
         # Thief steps onto the police and loses immediately.
-        data = self.move(polices=[[8, 2], [5, 8]], direction="right").get_json()
+        data = self.move(polices=[[8, 2], [8, 8]], direction="right").get_json()
         self.assertEqual(data["winner"], "police")
         # Police captures on its move.
-        data = self.move(polices=[[8, 3], [5, 8]], direction="right").get_json()
+        data = self.move(polices=[[8, 3], [8, 8]], direction="right").get_json()
         self.assertIn(data["thief"], data["polices"])
         self.assertEqual(data["winner"], "police")
         # Turn limit: after turn 40 the police wins.
@@ -366,7 +366,7 @@ class FlaskAPITests(unittest.TestCase):
     def test_no_moves_after_game_over(self):
         self.assertEqual(self.move(turn=MAX_TURNS + 1).status_code, 400)
         self.assertEqual(
-            self.move(polices=[[5, 5], [5, 8]], thief=[5, 5]).status_code, 400)
+            self.move(polices=[[5, 5], [8, 8]], thief=[5, 5]).status_code, 400)
         self.assertEqual(self.move(thief=list(EXIT)).status_code, 400)
 
 
@@ -396,6 +396,7 @@ class FrontendFileTests(unittest.TestCase):
         self.assertIn('html[data-theme="light"]', css)
         self.assertIn("100dvh", css)          # equal-height, no-scroll layout
         self.assertIn("cqw", css)             # entities scale inside squares
+        self.assertIn("flex-wrap: nowrap", css)  # legend stays on one line
         self.assertIn("@media (max-width: 880px)", css)
 
     def test_no_roman_urdu_in_code_or_interface(self):

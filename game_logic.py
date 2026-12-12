@@ -27,10 +27,11 @@ EXIT = (1, 8)
 # escapes on Easy, but is caught on Medium and Hard, while a solver
 # verified that a careful escape route still exists on every level -
 # on Hard it is the narrow bait route along the left edge.
+# Officers form a diagonal guard: top-centre, centre, bottom-right.
 DIFFICULTIES = {
     2: {"name": "Easy", "polices": [(1, 1)]},
-    4: {"name": "Medium", "polices": [(1, 5), (5, 8)]},
-    5: {"name": "Hard", "polices": [(1, 5), (5, 8), (9, 5)]},
+    4: {"name": "Medium", "polices": [(1, 5), (8, 8)]},
+    5: {"name": "Hard", "polices": [(1, 5), (5, 5), (8, 8)]},
 }
 
 OBSTACLES = {

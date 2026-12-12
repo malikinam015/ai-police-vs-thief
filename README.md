@@ -12,7 +12,14 @@ JavaScript, connected to the Python algorithm through a Flask API.
 - Reach the exit (🚪) before the police catches you.
 - You have 40 turns. If the turns run out, the police wins.
 - Press **R** or the Restart button to start a new game.
-- Difficulty changes the AI search depth: Easy = 2, Medium = 4, Hard = 6.
+- Difficulty changes the number of police officers, their starting
+  positions, and the AI search depth: Easy = 1 officer at depth 2,
+  Medium = 2 officers at depth 4, Hard = 3 officers at depth 5.
+  Clicking a difficulty starts a new game at that level. Simulation
+  verified the balance: a shortest-path thief escapes on Easy but is
+  caught on Medium and Hard, while a careful escape route still exists
+  on every level (on Hard it is the narrow bait route along the left
+  edge, so one wrong move gets the thief caught).
 - The side panel shows the turn, search depth, nodes evaluated, and the
   time the AI took to decide its move.
 - Dark and light mode can be switched from the side panel.

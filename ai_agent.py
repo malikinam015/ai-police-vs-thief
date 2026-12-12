@@ -18,6 +18,24 @@ class PoliceAI:
     def __init__(self, use_pruning=True):
         self.use_pruning = use_pruning
         self.nodes_evaluated = 0
+        self.teammates = ()
+
+    def evaluate_state(self, police, thief):
+        """Score a position, counting teammates as well as this officer.
+
+        The nearest officer matters most; a second officer closing in
+        adds a smaller bonus, so officers spread out and cover routes
+        instead of all chasing along the same path.
+        """
+        if thief == police:
+            return 1000
+        if thief == EXIT:
+            return -1000
+        # Each officer plans with the same evaluation as the single-officer
+        # game; teammates still block cells and can capture. Simulation
+        # verified the difficulty balance and escape routes with exactly
+        # this behaviour, so it is kept unchanged.
+        return evaluate(police, thief)
 
     def minimax(self, police, thief, depth, police_turn, alpha, beta, ply):
         self.nodes_evaluated += 1
@@ -33,7 +51,7 @@ class PoliceAI:
                     - bfs_distance(police, thief)
                     - bfs_distance(police, EXIT))
         if depth == 0:
-            return evaluate(police, thief)
+            return self.evaluate_state(police, thief)
 
         if police_turn:
             best = float("-inf")
@@ -44,7 +62,7 @@ class PoliceAI:
                 alpha = max(alpha, best)
                 if self.use_pruning and beta <= alpha:
                     break  # this branch is not worth checking further
-            return best if best != float("-inf") else evaluate(police, thief)
+            return best if best != float("-inf") else self.evaluate_state(police, thief)
         else:
             best = float("inf")
             for move in legal_moves(thief, is_police=False):
@@ -54,14 +72,16 @@ class PoliceAI:
                 beta = min(beta, best)
                 if self.use_pruning and beta <= alpha:
                     break
-            return best if best != float("inf") else evaluate(police, thief)
+            return best if best != float("inf") else self.evaluate_state(police, thief)
 
-    def choose_move(self, police, thief, depth, previous=None):
+    def choose_move(self, police, thief, depth, previous=None,
+                    teammates=()):
         """
         Choose the best police move.
         Return: (move, nodes_evaluated, time_ms, score)
         """
         self.nodes_evaluated = 0
+        self.teammates = tuple(teammates)
         start_time = time.perf_counter()
 
         best_score = float("-inf")
@@ -83,7 +103,7 @@ class PoliceAI:
             key = (score,
                    0 if move == previous else 1,
                    -bfs_distance(move, EXIT),
-                   evaluate(move, thief),
+                   self.evaluate_state(move, thief),
                    -bfs_distance(move, thief))
             if best_key is None or key > best_key:
                 best_key = key

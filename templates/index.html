@@ -29,7 +29,9 @@
       </header>
 
       <div id="board" class="board" aria-label="Game board">
-        <div id="police" class="piece police" title="Police">👮</div>
+        <div id="police-1" class="piece police" title="Police officer 1">👮</div>
+        <div id="police-2" class="piece police" title="Police officer 2">👮</div>
+        <div id="police-3" class="piece police" title="Police officer 3">👮</div>
         <div id="thief" class="piece thief" title="Thief">🥷</div>
       </div>
 
@@ -67,9 +69,9 @@
         </script>
       </div>
       <div class="difficulty-row">
-        <button class="difficulty" data-depth="2">Easy<span>Depth 2</span></button>
-        <button class="difficulty active" data-depth="4">Medium<span>Depth 4</span></button>
-        <button class="difficulty" data-depth="6">Hard<span>Depth 6</span></button>
+        <button class="difficulty" data-depth="2">Easy<span>1 Police</span></button>
+        <button class="difficulty active" data-depth="4">Medium<span>2 Police</span></button>
+        <button class="difficulty" data-depth="5">Hard<span>3 Police</span></button>
       </div>
 
       <div class="stats">
@@ -91,7 +93,7 @@
       <button id="restart" class="restart">Restart Game</button>
 
       <div class="legend">
-        <span>👮 Police AI</span>
+        <span id="legend-police">👮 Police AI x2</span>
         <span>🥷 Thief (You)</span>
         <span>🚪 Exit</span>
       </div>

@@ -3,7 +3,11 @@
 // Python checks the rules and sends back the police AI move.
 
 const board = document.getElementById("board");
-const policePiece = document.getElementById("police");
+const policePieces = [
+  document.getElementById("police-1"),
+  document.getElementById("police-2"),
+  document.getElementById("police-3"),
+];
 const thiefPiece = document.getElementById("thief");
 const statusText = document.getElementById("status");
 const turnText = document.getElementById("turn");
@@ -49,11 +53,21 @@ function drawBoard() {
     }
   }
 
-  // Pieces must stay above the cells.
-  board.appendChild(policePiece);
+  // Pieces must stay above the cells. Only as many officers are shown
+  // as the difficulty uses: Easy 1, Medium 2, Hard 3.
+  policePieces.forEach((piece, index) => {
+    board.appendChild(piece);
+    if (index < state.polices.length) {
+      piece.style.display = "";
+      placePiece(piece, state.polices[index]);
+    } else {
+      piece.style.display = "none";
+    }
+  });
   board.appendChild(thiefPiece);
-  placePiece(policePiece, state.police);
   placePiece(thiefPiece, state.thief);
+  document.getElementById("legend-police").textContent =
+    `👮 Police AI x${state.polices.length}`;
 }
 
 function updatePanel(nodes = 0, aiTime = 0) {
@@ -72,7 +86,7 @@ function winnerMessage() {
 async function loadGame() {
   busy = true;
   statusText.textContent = "Loading game...";
-  const response = await fetch("/api/state");
+  const response = await fetch(`/api/state?depth=${depth}`);
   state = await response.json();
   drawBoard();
   updatePanel();
@@ -90,8 +104,8 @@ async function moveThief(direction) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        police: state.police,
-        previous_police: state.previous_police ?? null,
+        polices: state.polices,
+        previous_polices: state.previous_polices ?? null,
         thief: state.thief,
         direction,
         depth,
@@ -115,7 +129,9 @@ async function moveThief(direction) {
     await wait(290);
 
     state = result;
-    placePiece(policePiece, state.police);
+    policePieces.forEach((piece, index) => {
+      if (index < state.polices.length) placePiece(piece, state.polices[index]);
+    });
     placePiece(thiefPiece, state.thief);
     updatePanel(state.nodes, state.ai_time_ms);
     statusText.textContent = winnerMessage();
@@ -135,7 +151,9 @@ document.querySelectorAll(".difficulty").forEach((button) => {
     document.querySelectorAll(".difficulty").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
     depth = Number(button.dataset.depth);
-    if (state) updatePanel(Number(nodesText.textContent), parseFloat(aiTimeText.textContent));
+    // Difficulty also changes the number of officers and their starting
+    // positions, so a new game starts at the new difficulty.
+    loadGame();
   });
 });
 
@@ -164,7 +182,7 @@ document.addEventListener("keydown", (event) => {
     
 loadGame();
   } else if (["1", "2", "3"].includes(event.key)) {
-    const depths = [2, 4, 6];
+    const depths = [2, 4, 5];
     document.querySelector(`[data-depth="${depths[Number(event.key) - 1]}"]`).click();
   }
 });

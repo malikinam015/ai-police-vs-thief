@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Police vs. Thief</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="layout">
+    <section class="board-card">
+      <header class="title-row">
+        <div>
+          <h1>AI Police vs. Thief</h1>
+          <p>Thief ko exit tak le jao, police AI se bach kar.</p>
+        </div>
+        <span class="badge">Minimax + Alpha-Beta</span>
+      </header>
+
+      <div id="board" class="board" aria-label="Game board">
+        <div id="police" class="piece police" title="Police">👮</div>
+        <div id="thief" class="piece thief" title="Thief">🥷</div>
+      </div>
+
+      <p id="status" class="status">Game load ho raha hai...</p>
+    </section>
+
+    <aside class="panel">
+      <h2>Difficulty</h2>
+      <div class="difficulty-row">
+        <button class="difficulty" data-depth="2">Easy<span>Depth 2</span></button>
+        <button class="difficulty active" data-depth="4">Medium<span>Depth 4</span></button>
+        <button class="difficulty" data-depth="6">Hard<span>Depth 6</span></button>
+      </div>
+
+      <div class="stats">
+        <div><span>Turn</span><strong id="turn">1 / 40</strong></div>
+        <div><span>Search Depth</span><strong id="depth">4</strong></div>
+        <div><span>Nodes Evaluated</span><strong id="nodes">0</strong></div>
+        <div><span>AI Time</span><strong id="ai-time">0 ms</strong></div>
+      </div>
+
+      <h2>Thief Controls</h2>
+      <div class="controls">
+        <button data-direction="up" aria-label="Up">↑</button>
+        <button data-direction="left" aria-label="Left">←</button>
+        <button data-direction="down" aria-label="Down">↓</button>
+        <button data-direction="right" aria-label="Right">→</button>
+      </div>
+      <p class="hint">Keyboard: Arrow keys ya WASD. Restart: R</p>
+
+      <button id="restart" class="restart">Restart Game</button>
+
+      <div class="legend">
+        <span>👮 Police AI</span>
+        <span>🥷 Thief (tum)</span>
+        <span>🚪 Exit</span>
+      </div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

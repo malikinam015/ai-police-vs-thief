@@ -11,7 +11,7 @@ Chalane ke liye:
 Phir browser mein http://127.0.0.1:5000 kholo.
 """
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from ai_agent import PoliceAI
 from game_logic import (
@@ -55,8 +55,7 @@ def game_state(police, thief, turn):
 
 @app.route("/")
 def home():
-    # Web UI Step 3 mein yahan aayegi, abhi sirf API tayyar hai.
-    return "AI Police vs. Thief API chal rahi hai. UI Step 3 mein aayegi."
+    return render_template("index.html")
 
 
 @app.route("/api/state")

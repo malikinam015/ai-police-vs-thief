@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Police vs. Thief</title>
   <script>
-    // Saved theme foran apply karo, page dikhne se pehle.
+    // Apply the saved theme immediately, before the page is shown.
     try {
       var savedTheme = localStorage.getItem("police-thief-theme");
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -39,7 +39,7 @@
     <aside class="panel">
       <div class="panel-header">
         <h2>Difficulty</h2>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️ Light</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Dark / Light mode">☀️</button>
       </div>
       <div class="difficulty-row">
         <button class="difficulty" data-depth="2">Easy<span>Depth 2</span></button>

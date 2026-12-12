@@ -1,14 +1,14 @@
 """
-AI Police vs. Thief - game ke rules (game logic).
+AI Police vs. Thief - game rules (game logic).
 
-Ye file sirf game ke rules rakhti hai:
-- board ka size, obstacles, police / thief / exit ki starting positions
-- legal moves (kahan ja sakte hain, kahan nahi)
+This file contains only the game rules:
+- board size, obstacles, and the starting positions of police, thief, and exit
+- legal moves (where each player can and cannot move)
 - win / loss check
-- evaluation function (AI ke liye position ka score)
+- evaluation function (position score for the AI)
 
-UI is mein nahi hai. UI web par HTML/CSS/JavaScript mein banegi,
-aur ye Python code Flask ke through us se connect hoga.
+There is no UI in this file. The UI is built on the web with HTML/CSS/JavaScript,
+and this Python code connects to it through Flask.
 """
 
 from collections import deque
@@ -39,7 +39,7 @@ def inside_board(position):
 
 
 def legal_moves(position, is_police):
-    """Ek position se saari jaiz moves ki list deta hai."""
+    """Return the list of all legal moves from a position."""
     moves = []
     for dr, dc in DIRECTIONS:
         new_position = (position[0] + dr, position[1] + dc)
@@ -47,7 +47,7 @@ def legal_moves(position, is_police):
             continue
         if new_position in OBSTACLES:
             continue
-        # Police exit par nahi ja sakti, warna wo exit block kar degi.
+        # The police cannot enter the exit cell, otherwise it would block the exit.
         if is_police and new_position == EXIT:
             continue
         moves.append(new_position)
@@ -56,23 +56,23 @@ def legal_moves(position, is_police):
 
 def winner(police, thief, turn):
     """
-    Game khatam hua hai ya nahi, ye batata hai.
-    Return: "police", "thief" ya None (game abhi chal raha hai).
+    Check whether the game has ended.
+    Return: "police", "thief", or None (the game is still running).
     """
     if police == thief:
-        return "police"          # police ne thief ko pakar liya
+        return "police"          # the police caught the thief
     if thief == EXIT:
-        return "thief"           # thief exit tak pohanch gaya
+        return "thief"           # the thief reached the exit
     if turn > MAX_TURNS:
-        return "police"          # turns khatam, thief bhaag nahi saka
+        return "police"          # turns are over, the thief could not escape
     return None
 
 
 def bfs_distance(start, target):
     """
-    Obstacles ko dekh kar sab se chota rasta (BFS se).
-    Sirf Manhattan distance deewaron ko ignore kar deta hai,
-    is liye BFS zyada sahi score deta hai.
+    Shortest path around the obstacles (using BFS).
+    Plain Manhattan distance ignores walls,
+    so BFS gives a more accurate score.
     """
     if start == target:
         return 0
@@ -86,23 +86,23 @@ def bfs_distance(start, target):
                 continue
             if new_position in OBSTACLES or new_position in visited:
                 continue
-            # Police exit wale khane se guzar nahi sakti.
+            # The police cannot pass through the exit cell.
             if new_position == EXIT and target != EXIT:
                 continue
             if new_position == target:
                 return distance + 1
             visited.add(new_position)
             queue.append((new_position, distance + 1))
-    return 30  # rasta band hai, bari value do
+    return 30  # path is blocked, return a large value
 
 
 def evaluate(police, thief):
     """
-    Position ka score police ke nazariye se.
-    Zyada score = police ke liye acha, kam score = thief ke liye acha.
+    Score of a position from the police point of view.
+    Higher score = good for the police, lower score = good for the thief.
 
-    Police thief ke qareeb hona chahti hai,
-    aur thief ko exit se door rakhna chahti hai.
+    The police wants to stay close to the thief,
+    and keep the thief away from the exit.
     """
     if police == thief:
         return 1000

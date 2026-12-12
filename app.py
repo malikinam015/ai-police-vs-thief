@@ -1,14 +1,14 @@
 """
-AI Police vs. Thief - Flask API (Python aur web UI ke darmiyan pul).
+AI Police vs. Thief - Flask API (the bridge between Python and the web UI).
 
-Web UI (HTML/CSS/JavaScript) thief ki move yahan bhejti hai.
-Ye file game ke rules check karti hai, phir Minimax AI se police ki
-move nikaal kar wapis bhej deti hai.
+The web UI (HTML/CSS/JavaScript) sends the thief move here.
+This file checks the game rules, then gets the police move from the Minimax AI
+and sends it back.
 
-Chalane ke liye:
+To run:
     pip install flask
     python app.py
-Phir browser mein http://127.0.0.1:5000 kholo.
+Then open http://127.0.0.1:5000 in the browser.
 """
 
 from flask import Flask, jsonify, render_template, request
@@ -39,7 +39,7 @@ ALLOWED_DEPTHS = {2, 4, 6}
 
 
 def game_state(police, thief, turn):
-    """Game ki halat JSON mein badal kar UI ko bhejne ke liye."""
+    """Convert the game state to JSON for the UI."""
     return {
         "rows": ROWS,
         "cols": COLS,
@@ -60,16 +60,16 @@ def home():
 
 @app.route("/api/state")
 def state():
-    """Nayi game ki starting halat."""
+    """Starting state of a new game."""
     return jsonify(game_state(POLICE_START, THIEF_START, 1))
 
 
 @app.route("/api/move", methods=["POST"])
 def move():
     """
-    Thief ki ek move lo, phir police ki AI move wapis bhejo.
+    Take one thief move, then send back the police AI move.
 
-    UI ye bhejti hai:
+    The UI sends:
         {"police": [row, col], "thief": [row, col],
          "direction": "up/down/left/right", "depth": 2/4/6, "turn": 1}
     """
@@ -81,17 +81,17 @@ def move():
     turn = int(data.get("turn", 1))
 
     if direction not in DIRECTIONS:
-        return jsonify({"error": "Ghalat direction hai."}), 400
+        return jsonify({"error": "Invalid direction."}), 400
     if depth not in ALLOWED_DEPTHS:
-        return jsonify({"error": "Depth sirf 2, 4 ya 6 ho sakti hai."}), 400
+        return jsonify({"error": "Depth must be 2, 4, or 6."}), 400
     if winner(police, thief, turn) is not None:
-        return jsonify({"error": "Game pehle hi khatam ho chuka hai."}), 400
+        return jsonify({"error": "The game is already over."}), 400
 
-    # 1. Thief ki move check karo
+    # 1. Validate the thief move
     dr, dc = DIRECTIONS[direction]
     new_thief = (thief[0] + dr, thief[1] + dc)
     if new_thief not in legal_moves(thief, is_police=False):
-        return jsonify({"error": "Wahan nahi ja sakte, deewar ya obstacle hai."}), 400
+        return jsonify({"error": "You cannot move there, a wall or obstacle is in the way."}), 400
     thief = new_thief
 
     result = game_state(police, thief, turn)
@@ -99,12 +99,12 @@ def move():
         result.update({"nodes": 0, "ai_time_ms": 0, "score": None})
         return jsonify(result)
 
-    # 2. Police ki AI move nikaalo
+    # 2. Compute the police AI move
     police_move, nodes, ai_time_ms, score = ai.choose_move(police, thief, depth)
     if police_move is not None:
         police = police_move
 
-    # 3. Turn aagay barhao aur nayi halat wapis bhejo
+    # 3. Advance the turn and send back the new state
     turn += 1
     result = game_state(police, thief, turn)
     result.update({"nodes": nodes, "ai_time_ms": ai_time_ms, "score": score})

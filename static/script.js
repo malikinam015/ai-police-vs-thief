@@ -1,6 +1,6 @@
 // AI Police vs. Thief - web UI
-// Thief ki move Python Flask API ko bheji jati hai.
-// Python rules check kar ke police AI ki move wapis bhejta hai.
+// The thief move is sent to the Python Flask API.
+// Python checks the rules and sends back the police AI move.
 
 const board = document.getElementById("board");
 const policePiece = document.getElementById("police");
@@ -49,7 +49,7 @@ function drawBoard() {
     }
   }
 
-  // Pieces cells ke upar rehne chahiyein.
+  // Pieces must stay above the cells.
   board.appendChild(policePiece);
   board.appendChild(thiefPiece);
   placePiece(policePiece, state.police);
@@ -100,14 +100,14 @@ async function moveThief(direction) {
     const result = await response.json();
 
     if (!response.ok) {
-      statusText.textContent = result.error || "Ye move nahi ho sakti.";
+      statusText.textContent = result.error || "That move is not allowed.";
       board.classList.remove("shake");
       void board.offsetWidth;
       board.classList.add("shake");
       return;
     }
 
-    // Pehle thief ko animate karo, phir police ko.
+    // Animate the thief first, then the police.
     const [dr, dc] = DIRECTION_DELTAS[direction];
     const thiefAfterMove = [state.thief[0] + dr, state.thief[1] + dc];
     placePiece(thiefPiece, thiefAfterMove);
@@ -161,12 +161,12 @@ document.addEventListener("keydown", (event) => {
     moveThief(keyMap[event.key]);
   } else if (event.key === "r" || event.key === "R") {
     
-// Dark / Light mode toggle. Pasand browser mein save ho jati hai.
+// Dark / Light mode toggle. The choice is saved in the browser.
 const themeToggle = document.getElementById("theme-toggle");
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
   themeToggle.setAttribute(
     "aria-label",
     theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
@@ -174,7 +174,7 @@ function applyTheme(theme) {
   try {
     localStorage.setItem("police-thief-theme", theme);
   } catch (error) {
-    // Agar browser save na karne de to bhi theme chalti rahegi.
+    // Even if the browser blocks saving, the theme still works.
   }
 }
 

@@ -1,12 +1,12 @@
 """
-AI Police vs. Thief - police ka dimagh (Minimax + Alpha-Beta Pruning).
+AI Police vs. Thief - the police brain (Minimax + Alpha-Beta Pruning).
 
-Police maximizer hai: wo move chunti hai jis ka score sab se zyada ho.
-Thief minimizer hai: police ye maan kar chalti hai ke thief hamesha
-apni sab se achi move khelega, yani score sab se kam karega.
+The police is the maximizer: it chooses the move with the highest score.
+The thief is the minimizer: the police assumes the thief will always
+play its best move, that is, minimize the score.
 
-Alpha-Beta Pruning un branches ko kaat deti hai jinhein check karne ka
-koi faida nahi, is liye nodes kam evaluate hote hain aur AI tez ho jati hai.
+Alpha-Beta Pruning cuts off branches that are not worth checking,
+so fewer nodes are evaluated and the AI becomes faster.
 """
 
 import time
@@ -22,7 +22,7 @@ class PoliceAI:
     def minimax(self, police, thief, depth, police_turn, alpha, beta, ply):
         self.nodes_evaluated += 1
 
-        # Game khatam: jaldi pakarna zyada acha, jaldi bhaagna thief ke liye acha.
+        # Game over: a faster capture is better; a faster escape is better for the thief.
         if police == thief:
             return 1000 - ply * 10
         if thief == EXIT:
@@ -38,7 +38,7 @@ class PoliceAI:
                 best = max(best, score)
                 alpha = max(alpha, best)
                 if self.use_pruning and beta <= alpha:
-                    break  # ye branch aagay check karne ka faida nahi
+                    break  # this branch is not worth checking further
             return best if best != float("-inf") else evaluate(police, thief)
         else:
             best = float("inf")
@@ -53,7 +53,7 @@ class PoliceAI:
 
     def choose_move(self, police, thief, depth):
         """
-        Police ki best move chunta hai.
+        Choose the best police move.
         Return: (move, nodes_evaluated, time_ms, score)
         """
         self.nodes_evaluated = 0
@@ -76,8 +76,8 @@ class PoliceAI:
 
 
 if __name__ == "__main__":
-    # Chota sa test: teeno difficulties par nodes aur time dekho,
-    # aur pruning ke baghair bhi, taake report ki table ban sakay.
+    # Small test: show nodes and time for all three difficulties,
+    # with and without pruning, so the report table can be built from it.
     from game_logic import POLICE_START, THIEF_START
 
     for depth in (2, 4, 6):

@@ -786,3 +786,26 @@ html[data-theme="light"] .legend span {
   font-size: 0.82rem;
   line-height: 1.2;
 }
+
+/* Hover must never hide the selected difficulty label, in either theme. */
+.difficulty:not(.active):hover {
+  background: rgba(51, 65, 85, 0.7);
+}
+
+.difficulty.active:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+}
+
+html[data-theme="light"] .difficulty:not(.active):hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="light"] .difficulty.active:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+}
+
+html[data-theme="light"] .difficulty.active:hover span {
+  color: #dbeafe;
+}

@@ -16,6 +16,7 @@ from flask import Flask, jsonify, render_template, request
 from ai_agent import PoliceAI
 from game_logic import (
     COLS,
+    inside_board,
     EXIT,
     MAX_TURNS,
     OBSTACLES,
@@ -73,17 +74,41 @@ def move():
         {"police": [row, col], "thief": [row, col],
          "direction": "up/down/left/right", "depth": 2/4/6, "turn": 1}
     """
-    data = request.get_json(force=True)
-    police = tuple(data["police"])
-    thief = tuple(data["thief"])
-    direction = data["direction"]
-    depth = int(data.get("depth", 4))
-    turn = int(data.get("turn", 1))
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be a JSON object."}), 400
 
+    def parse_position(value):
+        """Return a valid (row, col) tuple, or None for invalid input."""
+        if not isinstance(value, (list, tuple)) or len(value) != 2:
+            return None
+        row, col = value
+        if isinstance(row, bool) or isinstance(col, bool):
+            return None
+        if not isinstance(row, int) or not isinstance(col, int):
+            return None
+        position = (row, col)
+        if not inside_board(position) or position in OBSTACLES:
+            return None
+        return position
+
+    police = parse_position(data.get("police"))
+    thief = parse_position(data.get("thief"))
+    direction = data.get("direction")
+    depth = data.get("depth", 4)
+    turn = data.get("turn", 1)
+
+    if police is None or thief is None:
+        return jsonify({"error": "Invalid police or thief position."}), 400
+    if police == EXIT:
+        return jsonify({"error": "The police cannot be on the exit cell."}), 400
     if direction not in DIRECTIONS:
         return jsonify({"error": "Invalid direction."}), 400
-    if depth not in ALLOWED_DEPTHS:
+    if isinstance(depth, bool) or not isinstance(depth, int) \
+            or depth not in ALLOWED_DEPTHS:
         return jsonify({"error": "Depth must be 2, 4, or 6."}), 400
+    if isinstance(turn, bool) or not isinstance(turn, int) or turn < 1:
+        return jsonify({"error": "Turn must be a positive whole number."}), 400
     if winner(police, thief, turn) is not None:
         return jsonify({"error": "The game is already over."}), 400
 

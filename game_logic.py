@@ -110,4 +110,8 @@ def evaluate(police, thief):
         return -1000
     distance_police_thief = bfs_distance(police, thief)
     distance_thief_exit = bfs_distance(thief, EXIT)
-    return distance_thief_exit * 6 - distance_police_thief * 10
+    # The exit distance is weighted higher so the police learns to
+    # intercept the thief's route instead of only chasing from behind.
+    # Testing showed this makes Hard (depth 6) stop a shortest-path
+    # thief, while Easy and Medium still let that thief escape.
+    return distance_thief_exit * 12 - distance_police_thief * 10

@@ -16,6 +16,11 @@ const nodesText = document.getElementById("nodes");
 const aiTimeText = document.getElementById("ai-time");
 const comparisonText = document.getElementById("comparison");
 const explanationText = document.getElementById("explanation");
+const resultOverlay = document.getElementById("result-overlay");
+const resultIcon = document.getElementById("result-icon");
+const resultTitle = document.getElementById("result-title");
+const resultText = document.getElementById("result-text");
+const resultScore = document.getElementById("result-score");
 
 let state = null;
 let depth = 4;
@@ -113,8 +118,86 @@ function winnerMessage() {
   return "Guide the thief to the exit. Use the arrow keys or buttons.";
 }
 
+
+const DIFFICULTY_NAMES = { 2: "Easy", 4: "Medium", 5: "Hard" };
+
+// Party-popper confetti: colourful pieces burst from both bottom
+// corners and rain down over the screen for a few seconds.
+function launchConfetti() {
+  const canvas = document.getElementById("confetti");
+  const context = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colours = ["#3b82f6", "#22d3ee", "#fb923c", "#4ade80", "#facc15", "#f472b6"];
+  const pieces = [];
+  for (let i = 0; i < 220; i += 1) {
+    const fromLeft = i % 2 === 0;
+    pieces.push({
+      x: fromLeft ? 0 : canvas.width,
+      y: canvas.height,
+      vx: (fromLeft ? 1 : -1) * (3 + Math.random() * 9),
+      vy: -(10 + Math.random() * 11),
+      size: 5 + Math.random() * 7,
+      colour: colours[i % colours.length],
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.3,
+    });
+  }
+  const started = performance.now();
+  function frame(now) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach((piece) => {
+      piece.x += piece.vx;
+      piece.y += piece.vy;
+      piece.vy += 0.32;          // gravity pulls the pieces down
+      piece.vx *= 0.99;
+      piece.rotation += piece.spin;
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.fillStyle = piece.colour;
+      context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 0.6);
+      context.restore();
+    });
+    if (now - started < 3400) {
+      requestAnimationFrame(frame);
+    } else {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showResult() {
+  // A game ending on the thief's own move keeps the current turn;
+  // a capture during the police move has already advanced it.
+  const turnsUsed = state.nodes === 0 ? state.turn : state.turn - 1;
+  const difficulty = DIFFICULTY_NAMES[depth] || "";
+  if (state.winner === "thief") {
+    resultIcon.textContent = "🏆";
+    resultTitle.textContent = "You Win!";
+    resultText.textContent = "The thief escaped successfully.";
+    resultScore.textContent =
+      `Escaped in ${turnsUsed} turns · ${difficulty} · ` +
+      `${state.max_turns - turnsUsed} moves left`;
+    resultOverlay.hidden = false;
+    launchConfetti();
+  } else if (state.winner === "police") {
+    const caught = state.polices.some(
+      ([row, col]) => row === state.thief[0] && col === state.thief[1]);
+    resultIcon.textContent = caught ? "👮" : "⏰";
+    resultTitle.textContent = caught ? "Caught!" : "Time Up!";
+    resultText.textContent = caught
+      ? "The police caught the thief."
+      : "The thief could not escape in 40 turns.";
+    resultScore.textContent = `Turn ${turnsUsed} · ${difficulty}`;
+    resultOverlay.hidden = false;
+  }
+}
+
 async function loadGame() {
   busy = true;
+  resultOverlay.hidden = true;
   statusText.textContent = "Loading game...";
   const response = await fetch(`/api/state?depth=${depth}`);
   state = await response.json();
@@ -163,6 +246,10 @@ async function moveThief(direction) {
     placePiece(thiefPiece, state.thief);
     updatePanel(state.nodes, state.ai_time_ms, state.comparison, state.explanation);
     statusText.textContent = winnerMessage();
+    if (state.winner) {
+      await wait(450);   // let the final move land, then celebrate
+      showResult();
+    }
   } catch (error) {
     statusText.textContent = "Cannot reach the server. Is app.py running?";
   } finally {
@@ -182,6 +269,7 @@ document.querySelectorAll(".difficulty").forEach((button) => {
 });
 
 document.getElementById("restart").addEventListener("click", loadGame);
+document.getElementById("play-again").addEventListener("click", loadGame);
 
 document.addEventListener("keydown", (event) => {
   const keyMap = {

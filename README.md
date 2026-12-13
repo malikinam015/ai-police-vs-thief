@@ -23,6 +23,9 @@ JavaScript, connected to the Python algorithm through a Flask API.
 - The side panel shows the turn, search depth, nodes evaluated, and the
   time the AI took to decide its move.
 - Dark and light mode can be switched from the side panel.
+- Reaching the exit triggers a confetti celebration and a "You Win!"
+  popup showing the turns used, difficulty, and moves left; being
+  caught shows a "Caught!" popup instead.
 
 ## How to Run
 
